@@ -1,0 +1,9 @@
+Build one index.html: a realistic GTA-style 3D map of any town, that I can drive around.
+- three.js from a CDN. No build step, no API keys. Must work when I double-click it.
+- Search box: Nominatim finds the place, Overpass gives buildings, roads, water and parks 800 m around. Hills: AWS Terrarium tiles.
+- Model [YOUR LANDMARK] in detail at its real spot.
+- Car: CarConcept.glb from KhronosGroup/glTF-Sample-Assets, no logos. Arrow keys or touch, chase camera, stops at walls.
+- Poly Haven sunset sky, asphalt and wall photos. Soft shadows, haze, puddles.
+- Buildings with deep windows, shops and roof details. Trees, traffic.
+- Round radar, M for full map, big place name. Credit OpenStreetMap and every asset.
+Look at screenshots and keep fixing the worst thing.

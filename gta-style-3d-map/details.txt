@@ -1,0 +1,64 @@
+DRIVABLE 3D MAP OF ANY TOWN, ONE HTML FILE: BUILD GUIDE
+
+Goal: one index.html that opens by double-click (file://) or from any web host. No build step, no keys, no server. The visitor types a place, the page builds 1.6 x 1.6 km of it, a camera sweeps in, and they drive.
+
+1. DATA (fetched in the browser, all allow cross-origin requests)
+Place search: https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&addressdetails=1&namedetails=1&q=...
+ One request per search, only on Enter, never while typing.
+Map: Overpass, POST body data=<query>. Try in order, one at a time:
+ https://overpass-api.de/api/interpreter
+ https://overpass.private.coffee/api/interpreter
+ On 429 or 504 wait some seconds before the next. If all fail, say "map servers are busy, try again".
+ Ask for one box, 800 m each way: buildings and building:part (ways and relations), highway, landuse, leisure, natural, water, trees. End with "out geom".
+Hills: https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png
+ height in metres = R*256 + G + B/256 - 32768. Decode with colorSpaceConversion:'none', premultiplyAlpha:'none'. If a tile fails, use flat ground.
+Polite use: cache every answer in IndexedDB for 7 days, no parallel retries, no bulk loading. Do not call these services from automated tests: save the answers once and replay them.
+Credits, always visible: "(c) OpenStreetMap contributors" (ODbL) with a link to openstreetmap.org/copyright; "Terrain: Mapzen, AWS".
+
+2. LIBRARY AND ASSETS
+three.js 0.180.0 (MIT), import map: https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js and .../examples/jsm/
+Car (CC BY 4.0, Eric Chadwick / Darmstadt Graphics Group, say that you changed it):
+ https://cdn.jsdelivr.net/gh/KhronosGroup/glTF-Sample-Assets@main/Models/CarConcept/glTF-Binary/CarConcept.glb
+Poly Haven (CC0). Pattern: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/NAME/NAME_diff_1k.jpg and NAME_nor_gl_1k.jpg
+ Ground: asphalt_01, asphalt_02 (cracked), granite_tile_04 (pavement), leafy_grass, grass_ground (dry), concrete_wall_008
+ Walls: painted_plaster_wall, red_brick, concrete_wall_008, rectangular_facade_tiles, brick_wall_09, white_stucco, exterior_wall_cladding_02
+ Roof: clay_roof_tiles_02
+ Leaves (Models/jpg/1k/NAME/): island_tree_01, fir_tree_01, tree_small_02, grass_medium_01
+ Sky and light: https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/kloppenheim_06_puresky_2k.hdr
+Total first load: about 40 MB for a big city. ambientCG facade sets are CC0 too, but their download link redirects without a CORS header, so a page cannot fetch them. Never use game assets, satellite photos you have no licence for, or real brands.
+
+3. WHAT MATTERS MOST, IN ORDER
+a) Light. Low sun (about 19 degrees) from the same direction as the sun in the HDRI; the HDRI as environment light; two shadow maps (sharp near the car, wide far). Warm sun, cool shade. Haze that grows with distance and glows towards the sun.
+b) Picture steps. Render to a half-float target with MSAA, then ambient occlusion, reflections on wet road, haze, light bloom, film tone curve. Do not leave the default look.
+c) Ground. Store the distance to the nearest road edge in a texture (2048 x 2048). From it draw kerbs, gutters, dust, worn paint, lamp light and a loose-earth verge. Mix two scales and rotations of each photo so that no tiling shows. Damp patches and a few puddles; road markings with wear.
+d) Buildings (see 4).
+e) Car: real model, clear-coat paint, a cube map that updates one face at a time, contact shadow, body roll.
+f) Trees with leaf cards cut from photos, normals pointing away from the crown, 3 levels of detail. Tufts of grass near the car. Moving traffic, parked cars, street lamps.
+g) Camera: low chase view, 58 degree field of view, a slow opening sweep over the landmark.
+
+4. BUILDINGS
+Height: height tag, else building:levels x 3.3 m, else a guess by type and area with a random seed from the OSM id. On slopes keep houses to 1 or 2 floors above the upper ground, a lower floor on the downhill side and a plain concrete base.
+One wall shader for all. Each wall carries: bay width, floor height, style, photo layer, seed, wall length, shop height. In the shader:
+- Windows are not painted on. Move the hit point back along the view ray by the depth of the reveal (parallax), then cast the ray into a box room: back wall, floor, ceiling lights, furniture shapes, curtains or blinds, some rooms lit, most dark.
+- Every pane tilts a tiny random amount and has its own tint, so the reflected sky breaks up. Mirror a made-up row of opposite buildings low in the glass.
+- Dirt: streaks under sills and roof edge, darker base, large soft colour variation. Keep it weak on white stucco.
+- Fade fine detail by pixel size (fwidth) or it will shimmer.
+Styles: house; flats with balconies; curtain wall; punched windows with sills; ribbon windows; piers and dark spandrels; stucco villa with arches; plain party wall with small windows.
+Real geometry on top, only near roads: piers and fins with depth, floor bands, sills, cornice, parapet with coping, balcony slab + rail + dividers, door with canopy, shop pillars, awnings, pipes, air conditioners, outside stairs.
+Above 34 m: podium, set-back shaft, stepped crown, one dark plant floor.
+Roofs: hipped or gabled with eaves and a light underside for houses; flat ones get a lift house, machines, vents, water tanks, rails.
+Regions: Korea: brick or tiled walls, vertical signs, green roof paint, yellow or blue tanks. Japan: tiled flats, balcony rows, outside stairs, cream tanks. US hills: stucco, clay tiles, garage doors, decks on posts, pools. Make up shop names from plain words in the local language.
+Use tags when present: building:material, building:colour, roof:shape, shop, amenity. Neighbours must differ in style, photo, colour and bay width.
+
+5. SPEED
+Merge each material into 4 x 4 tiles for culling. Instance trees, cars, lamps. Low-detail copies beyond 60 m. Lower the render scale when frames take over 18 ms. Target: under 12 million triangles and 450 draw calls.
+
+6. DRIVING AND SCREEN
+Arrow keys or WASD, touch buttons on phones, stop at walls. Round map bottom left that turns with the car; M or a tap opens the full map. Place name large for 7 seconds, then the street name. Search box on top.
+
+7. CHECK YOUR WORK
+Take screenshots at street level, from the air and while driving, in three very different towns. Fix the most fake-looking thing, repeat at least five times. Common faults: walls inside out, shimmering windows, repeated tiles, houses too tall on slopes, everything beige.
+Landmark: OpenStreetMap often has blocky building parts at the same spot. Remove them before placing your own model, or they hide it.
+Car logos: some are inside the light and tyre textures, not separate parts. Look at the car close up.
+Sky photos: many have lamps or houses in them. Pick one with a clean horizon ("puresky").
+Search: a town's centre point can be on a mountain. Prefer the settlement over the municipality. Too many quick searches are refused for a while, so retry once, slowly.
