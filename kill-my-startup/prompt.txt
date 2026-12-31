@@ -1,0 +1,8 @@
+You are the product lead of the biggest AI lab. Your job today: kill my startup with one feature.
+My startup: [what it does, who pays, price, link]
+1. Search the web. What have the big labs already shipped that does part of this? Give dates and links. If you find nothing, say so.
+2. Write the feature that kills it: name, one-line announcement, and why my best customer would leave on Monday.
+3. List every reason customers pay me. Mark each one: DEAD (a model update does it), 12 MONTHS, or SAFE (needs trust, data, hardware, a licence, or a person who gets blamed).
+4. Name the one thing you, the lab, would hate to copy. If there is none, say it plainly.
+5. End with what I should delete this week, what I should build instead, and the one customer question that would prove you wrong.
+No compliments. Don't invent numbers. Under 500 words.

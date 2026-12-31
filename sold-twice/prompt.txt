@@ -1,0 +1,8 @@
+Build one index.html with three.js from a CDN: an endless skydive that looks like a glossy toy film.
+- Two chubby vinyl-toy jumpers, blue and yellow, helmets and goggles, arms out, stay put in the lower third, 5 units apart. The world rushes up past them.
+- 60 big fluffy clouds that wrap around, each 25 overlapping soft round puffs, bright on top, tinted below, some blurred close to the lens. Thin white speed lines.
+- Sky: gradient from deep blue to pale blue, turning lilac, pink and orange over 40 s. Lights follow it. Soft key light, strong fill, no black shadows.
+- Every 5 s one thing from my story floats up to the middle, big and glossy, holds 3 s, flies off: [2019: a trophy], [2022: a red apple], [2026: a glowing orb]. The year stands behind it in huge white serif numbers.
+- Wide lens, small shake, slow orbit.
+- Space opens striped parachutes: all slows down.
+No assets or logos. Take screenshots at 5, 20, 38 s, fix what looks cheap.

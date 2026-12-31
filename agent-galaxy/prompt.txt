@@ -1,0 +1,10 @@
+Turn my coding agents into a galaxy: one index.html with three.js and a small script that makes its data.
+Data: newest session with subagents in ~/.claude/projects (JSONL). Per agent keep only a short name and, per tool call, time and tool name. Never prompts, code or file contents.
+Fill the screen, saturated neon on black:
+- each agent is one spiral arm in its own bright colour: angle = i/n*2pi + 2.9u, radius = 3.6 + 8.6u, u = order of its calls, quiet gaps cut
+- every call stays on the arm as a big soft additive glow with a white-hot centre: read 1.1, run 1.9, write 2.7 units; new ones flash 4x
+- 46 fading glows trail each star
+- each call sends coloured tiles to the core; 2,000 of them swarm there in a ball of radius 3
+- 1,700 dust grains tinted by arm
+30 s replay, camera 35 away, 45 degrees up, slow orbit. Names first, then fade.
+Space replays. Take screenshots at 5, 15, 30 s, fix what looks dim or cheap.
